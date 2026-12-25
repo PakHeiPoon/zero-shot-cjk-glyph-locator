@@ -1,0 +1,128 @@
+{
+  "model_name": "zero-shot-cjk-glyph-locator",
+  "version": "2.0.0",
+  "architecture": "CenterDetector (CenterNet-lite) + GlyphMatcher (dual ResNet-lite encoder) + Hungarian assignment",
+  "task": "open-vocabulary CJK character localization by glyph-template matching",
+  "char_range": "U+4E00..U+9FFF",
+  "train_chars": 19096,
+  "val_unseen_chars": 1500,
+  "char_split_seed": 1234,
+  "default_input_size": {
+    "height": 100,
+    "width": 320
+  },
+  "detector": {
+    "file": "detector.onnx",
+    "checkpoint": "detector_best.pt",
+    "params": 481000,
+    "stride": 4,
+    "inputs": {
+      "image": {
+        "shape": [
+          "n",
+          3,
+          "h",
+          "w"
+        ],
+        "dtype": "float32",
+        "range": "[0,1] RGB",
+        "dynamic_axes": [
+          "n",
+          "h",
+          "w"
+        ],
+        "constraint": "h % 4 == 0 and w % 4 == 0"
+      }
+    },
+    "outputs": {
+      "heatmap": [
+        "n",
+        1,
+        "h/4",
+        "w/4"
+      ],
+      "offset": [
+        "n",
+        2,
+        "h/4",
+        "w/4"
+      ],
+      "wh": [
+        "n",
+        2,
+        "h/4",
+        "w/4"
+      ]
+    },
+    "normalization": {
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "applied_inside_graph": true
+    },
+    "wh_units": "pixels / 32",
+    "decode": {
+      "det_thresh": 0.5,
+      "max_candidates": 12,
+      "peak_nms": "3x3 max-pool",
+      "min_center_dist_px": 10.0,
+      "min_keep": "len(text)"
+    }
+  },
+  "matcher": {
+    "files": {
+      "scene": "matcher_scene.onnx",
+      "template": "matcher_template.onnx"
+    },
+    "checkpoint": "matcher_best.pt",
+    "params": 6900000,
+    "glyph_size": 40,
+    "emb_dim": 128,
+    "embedding": "L2-normalized",
+    "loss": "symmetric InfoNCE, learnable logit scale",
+    "inputs": {
+      "crops": {
+        "shape": [
+          "n",
+          3,
+          40,
+          40
+        ],
+        "dtype": "float32",
+        "range": "[0,1] RGB"
+      },
+      "templates": {
+        "shape": [
+          "n",
+          1,
+          40,
+          40
+        ],
+        "dtype": "float32",
+        "range": "[0,1], white glyph on black"
+      }
+    },
+    "outputs": {
+      "emb": [
+        "n",
+        128
+      ]
+    },
+    "crop_side": "1.25 * max(w, h, 16) px around each detected center",
+    "template_render": "glyph rendered at 96 px, tight-cropped, aspect-preserving fit to 82% of 40x40"
+  },
+  "assignment": {
+    "method": "scipy.optimize.linear_sum_assignment on -cosine",
+    "confidence": "softmax(20 * cos) per query"
+  },
+  "template_font_note": "Templates are rendered from a locally installed serif CJK font. The model was trained with Songti SC Regular templates; Noto Serif CJK SC / Source Han Serif SC / SimSun are the closest substitutes on Linux / Windows. Fonts are not redistributed.",
+  "onnx_opset": 17,
+  "training_data": "100% procedurally generated synthetic scenes (no collected or third-party images)"
+}

@@ -1,0 +1,128 @@
+{
+  "model": "zero-shot-cjk-glyph-locator v2",
+  "synthetic_unseen_test": {
+    "description": "500 procedurally generated 320x100 scenes, 7 glyphs each, 3 queries each (1,500 targets), drawn only from characters held out from training.",
+    "v1_det_thresh_0.2_onnx_cpu": {
+      "n_images": 500,
+      "n_targets": 1500,
+      "all3_hit": {
+        "@20px": 0.998,
+        "@15px": 0.998,
+        "@10px": 0.998
+      },
+      "per_char_hit": {
+        "@20px": 0.9993333333333333,
+        "@15px": 0.9993333333333333,
+        "@10px": 0.9993333333333333
+      },
+      "mean_err_px": 0.6299,
+      "median_err_px": 0.5,
+      "det_recall_20px": 0.9989,
+      "det_precision_20px": 0.9949,
+      "avg_candidates": 7.034,
+      "success_at_1": 0.998,
+      "latency_ms_mean": {
+        "detect": 11.47,
+        "crop_render": 0.679,
+        "embed": 15.018,
+        "assign": 0.324,
+        "total": 27.491
+      }
+    },
+    "v2_det_thresh_0.5_onnx_cpu": {
+      "n_images": 500,
+      "n_targets": 1500,
+      "all3_hit": {
+        "@20px": 0.994,
+        "@15px": 0.994,
+        "@10px": 0.994
+      },
+      "per_char_hit": {
+        "@20px": 0.9973333333333333,
+        "@15px": 0.9973333333333333,
+        "@10px": 0.9973333333333333
+      },
+      "mean_err_px": 0.767,
+      "median_err_px": 0.5,
+      "det_recall_20px": 0.9974,
+      "det_precision_20px": 1.0,
+      "avg_candidates": 6.982,
+      "success_at_1": 0.994,
+      "latency_ms_mean": {
+        "detect": 5.56,
+        "crop_render": 0.433,
+        "embed": 11.156,
+        "assign": 0.195,
+        "total": 17.344
+      }
+    },
+    "v1_torch_mps_latency_ms_mean": {
+      "detect": 2.165,
+      "crop_render": 0.275,
+      "embed": 2.051,
+      "assign": 0.119,
+      "total": 4.609
+    }
+  },
+  "internal_ood_suite": {
+    "description": "Small internal, anonymized out-of-distribution suite of 52 non-synthetic 320x100 images with independently verified reference points. Not released. None used in training or tuning.",
+    "v1_det_thresh_0.2": {
+      "n_images": 52,
+      "all3_hit_10px": 1.0,
+      "all3_hit_20px": 1.0,
+      "mean_err_px": 0.231,
+      "median_err_px": 0.0,
+      "p90_err_px": 1.0,
+      "gt_candidate_recall_20px": 1.0,
+      "avg_candidates": 7.788,
+      "exact_7_candidates_frac": 0.558,
+      "latency_ms_median": 17.96
+    },
+    "v2_det_thresh_0.5": {
+      "n_images": 52,
+      "all3_hit_10px": 1.0,
+      "all3_hit_20px": 1.0,
+      "mean_err_px": 0.231,
+      "median_err_px": 0.0,
+      "p90_err_px": 1.0,
+      "gt_candidate_recall_20px": 1.0,
+      "avg_candidates": 7.096,
+      "exact_7_candidates_frac": 0.904,
+      "latency_ms_median": 17.19
+    }
+  },
+  "onnx_parity": {
+    "detector_max_abs_diff": 1.1324882507324219e-05,
+    "detector_dynamic_shapes": {
+      "1x3x100x320": {
+        "out_hw": [
+          25,
+          80
+        ],
+        "max_abs_diff": 1.7583370208740234e-06
+      },
+      "1x3x300x600": {
+        "out_hw": [
+          75,
+          150
+        ],
+        "max_abs_diff": 1.5944242477416992e-06
+      },
+      "1x3x300x600_synthetic_canvas": {
+        "out_hw": [
+          75,
+          150
+        ],
+        "max_abs_diff": 5.8710575103759766e-06
+      }
+    },
+    "matcher_max_abs_diff": {
+      "scene": 1.7881393432617188e-07,
+      "template": 1.1920928955078125e-07
+    },
+    "e2e_coords_equal": "103/103",
+    "native_600x300_torch_eq_onnx": true,
+    "native_600x300_max_px_vs_320x100": 1
+  },
+  "hardware_note": "ONNX Runtime CPU and PyTorch MPS timings measured on an Apple-silicon desktop, batch 1, fp32."
+}

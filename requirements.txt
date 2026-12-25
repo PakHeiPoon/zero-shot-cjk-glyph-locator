@@ -1,0 +1,9 @@
+numpy>=1.24
+pillow>=10.0
+opencv-python-headless>=4.8
+scipy>=1.10
+fonttools>=4.40
+onnxruntime>=1.17
+huggingface_hub>=0.23
+# optional, only for the PyTorch checkpoints (*.pt) / --backend torch:
+# torch>=2.2
